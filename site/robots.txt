@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /guest/
+
+Sitemap: https://browseros-gourab.pages.dev/sitemap.xml
