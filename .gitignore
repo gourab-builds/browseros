@@ -1,0 +1,11 @@
+node_modules/
+dist/
+guest/*.bin
+site/guest/*.bin
+site/guest/*.tmp
+__pycache__/
+test-results/
+playwright-report/
+.DS_Store
+.env*
+*.log

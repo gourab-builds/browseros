@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101821">
+<meta name="description" content="Run genuine Linux in your browser. Learn, experiment and explore a local x86 virtual machine powered by WebAssembly.">
+<title>BrowserOS | Your Linux workspace</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="styles.css">
+<script defer src="vendor/libv86.js"></script>
+<script defer src="vendor/xterm.js"></script>
+<script defer src="vendor/addon-fit.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5m8 0h6"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4zM20 4h-4a3 3 0 0 0-3 3v14a4 4 0 0 1 4-3h3z"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m12 2 2 3 3-1 2 3-1 3 4 2-4 2 1 3-2 3-3-1-2 3-2-3-3 1-2-3 1-3-4-2 4-2-1-3 2-3 3 1z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol><symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6m2-6V5m0 6h-6"/></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9m-6-7a9 9 0 1 0 12 0"/></symbol><symbol id="i-max" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h13l3 3v15H4zM8 3v6h8V3M8 21v-8h8v8"/></symbol></svg>
+<div class="shell">
+<aside class="sidebar">
+  <a href="./" class="brand" aria-label="BrowserOS home"><span class="brand-icon"><svg><use href="#i-terminal"/></svg></span><span>browser<span class="accent">OS</span><small>LINUX WORKSPACE</small></span></a>
+  <nav aria-label="Workspace panels">
+    <p class="eyebrow">WORKSPACE</p>
+    <button class="nav active" data-tab="terminal"><svg><use href="#i-terminal"/></svg><span>Terminal</span></button>
+    <button class="nav" data-tab="system"><svg><use href="#i-cpu"/></svg><span>System</span></button>
+    <button class="nav" data-tab="files"><svg><use href="#i-file"/></svg><span>Files &amp; processes</span></button>
+    <button class="nav" data-tab="learn"><svg><use href="#i-book"/></svg><span>Linux lab</span></button>
+    <button class="nav" data-tab="settings"><svg><use href="#i-gear"/></svg><span>Settings</span></button>
+  </nav>
+  <div class="sidebar-end"><div class="privacy"><span class="lock">⌁</span><div><b>Local execution</b><small>No remote shell</small></div></div><a href="https://github.com/gourab-builds/browseros" target="_blank" rel="noopener noreferrer" class="github">GitHub ↗ <b>gourab-builds</b></a></div>
+</aside>
+<main>
+<header class="top"><div><p class="eyebrow">PERSONAL COMPUTING / LAB</p><h1>Your Linux workspace<span class="accent">.</span></h1><p class="subtitle">A real x86 Linux machine, running inside this browser.</p></div><div class="status" id="status" role="status"><i></i><span>Ready to boot</span></div></header>
+<section class="stats" aria-label="Virtual machine overview">
+<article><div class="stat-label"><span>GUEST OS</span><svg><use href="#i-terminal"/></svg></div><strong>Linux 6.8.12</strong><small>Buildroot / BusyBox</small></article>
+<article><div class="stat-label"><span>ARCHITECTURE</span><svg><use href="#i-cpu"/></svg></div><strong>x86 · 32-bit</strong><small>WebAssembly translation</small></article>
+<article><div class="stat-label"><span>MEMORY</span><svg><use href="#i-gear"/></svg></div><strong id="memoryStat">128 MB</strong><small>Guest RAM</small></article>
+<article><div class="stat-label"><span>SESSION</span><svg><use href="#i-power"/></svg></div><strong id="elapsed">00:00</strong><small id="sessionLabel">Not running</small></article>
+</section>
+<section class="workspace" aria-label="Linux workspace">
+<div class="main-panel">
+<div class="console-heading"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Guest console</b><span class="console-path"> /dev/ttyS0</span></div><div class="console-actions"><button class="icon-btn" title="Clear terminal" aria-label="Clear terminal" id="clear">⌫</button><button class="icon-btn" title="Expand terminal" aria-label="Expand terminal" id="expand"><svg><use href="#i-max"/></svg></button></div></div>
+<div class="console-body">
+<div id="terminal" aria-label="Linux serial terminal"></div>
+<div id="bootSplash" class="splash">
+<div class="splash-icon"><svg><use href="#i-terminal"/></svg></div>
+<h2>Boot a real Linux machine.</h2><p>Start a lightweight, isolated x86 guest. Run genuine Linux commands in the serial terminal.</p>
+<button class="primary" id="boot"><svg><use href="#i-play"/></svg> Boot Linux</button>
+<div id="progress" hidden role="progressbar" aria-label="Boot progress"><div id="progressFill"></div></div><p id="bootNote" aria-live="polite" class="splash-note">The first boot downloads the guest image if needed.</p>
+</div></div>
+<div class="console-footer"><div class="actions"><button id="pause" disabled><svg><use href="#i-pause"/></svg><span>Pause</span></button><button id="restart" disabled><svg><use href="#i-reload"/></svg><span>Restart</span></button><button id="stop" disabled><svg><use href="#i-power"/></svg><span>Power off</span></button></div><span id="consoleState" class="console-state">SERIAL • OFFLINE</span></div>
+<form id="commandForm" class="command-bar"><label for="command">❯</label><input id="command" placeholder="Type a Linux command and press Enter" spellcheck="false" autocomplete="off" autocapitalize="off" disabled><button type="submit" id="sendCommand" disabled>Run ↵</button></form>
+<div class="keyboard-row"><button data-key="\x03" disabled>Ctrl+C</button><button data-key="\x04" disabled>Ctrl+D</button><button data-key="\t" disabled>Tab</button><button data-key="\x1b[A" disabled>↑</button><button data-key="\x1b[B" disabled>↓</button><button id="downloadLog">Export log ↓</button></div>
+</div>
+<aside class="details">
+<div class="detail-panel" data-panel="terminal"><p class="eyebrow">QUICK COMMANDS</p><h2>Explore the guest</h2><p>Tap a command to run it in Linux.</p><div class="command-list"><button data-command="uname -a"><code>uname -a</code><span>Kernel &amp; architecture ↗</span></button><button data-command="ls -la"><code>ls -la</code><span>List files ↗</span></button><button data-command="ps"><code>ps</code><span>Guest processes ↗</span></button><button data-command="uptime"><code>uptime</code><span>Machine uptime ↗</span></button><button data-command="free -m"><code>free -m</code><span>Memory usage ↗</span></button><button data-command="hello"><code>hello</code><span>Custom guest command ↗</span></button></div><p class="fine">Commands are executed by the emulated Linux shell, not a simulation.</p></div>
+<div class="detail-panel" data-panel="system" hidden><p class="eyebrow">VIRTUAL HARDWARE</p><h2>System information</h2><p>Inspect the live guest's real kernel and resources.</p><div class="command-list"><button data-command="cat /proc/cpuinfo"><code>CPU information</code><span>/proc/cpuinfo ↗</span></button><button data-command="cat /proc/meminfo"><code>Memory information</code><span>/proc/meminfo ↗</span></button><button data-command="df -h"><code>Disk usage</code><span>df -h ↗</span></button><button data-command="cat /proc/version"><code>Kernel build</code><span>/proc/version ↗</span></button><button data-command="dmesg | tail -20"><code>Kernel messages</code><span>dmesg ↗</span></button></div></div>
+<div class="detail-panel" data-panel="files" hidden><p class="eyebrow">GUEST FILESYSTEM</p><h2>Files &amp; processes</h2><p>Use these operations in the terminal. Your host files remain untouched.</p><div class="command-list"><button data-command="pwd; ls -la"><code>Current directory</code><span>pwd; ls ↗</span></button><button data-command="ls -la /"><code>Root filesystem</code><span>ls / ↗</span></button><button data-command="mkdir -p /tmp/browseros &amp;&amp; echo 'Hello Linux' &gt; /tmp/browseros/hello.txt &amp;&amp; cat /tmp/browseros/hello.txt"><code>Create a sample file</code><span>/tmp/browseros/hello.txt ↗</span></button><button data-command="cat /tmp/browseros/hello.txt"><code>Read sample file</code><span>cat ↗</span></button><button data-command="ps"><code>List processes</code><span>ps ↗</span></button></div><p class="fine">Your filesystem is in guest memory. Save a machine state to preserve changes.</p></div>
+<div class="detail-panel" data-panel="learn" hidden><p class="eyebrow">HANDS-ON LAB</p><h2>Learn Linux</h2><ol class="lessons"><li><b>Meet your kernel</b><p>Find your operating system and CPU architecture.</p><button data-command="uname -a">Run uname ↗</button></li><li><b>Explore the filesystem</b><p>Navigate the real guest root.</p><button data-command="cd / &amp;&amp; ls">Run ls ↗</button></li><li><b>Write and read</b><p>Make a file inside Linux.</p><button data-command="echo 'Hello from Linux' &gt; /tmp/lab.txt; cat /tmp/lab.txt">Try it ↗</button></li><li><b>Test local execution</b><p>On a local boot, stop the Python server, then run uptime in this existing tab.</p><button data-command="uptime">Run uptime ↗</button></li></ol></div>
+<div class="detail-panel" data-panel="settings" hidden><p class="eyebrow">SESSION PREFERENCES</p><h2>Settings</h2><label class="setting">Guest memory<select id="memory"><option value="64">64 MB</option><option selected value="128">128 MB</option><option value="256">256 MB</option></select><small>Change before starting the guest.</small></label><label class="setting">Terminal font size<select id="fontSize"><option value="12">12 px</option><option selected value="14">14 px</option><option value="16">16 px</option><option value="18">18 px</option></select></label><hr><h3>Machine state</h3><p>Export a snapshot or restore one from the same BrowserOS version and RAM setting.</p><button class="secondary full" id="saveState" disabled><svg><use href="#i-save"/></svg> Download snapshot</button><label class="secondary full file-label">Restore snapshot<input type="file" id="restoreState" accept=".bin,application/octet-stream"></label><small class="fine" id="snapshotHelp">Snapshots can contain guest files and terminal history; keep them private.</small><hr><h3>Guest image fallback</h3><p>If the online image is unavailable, download it from the official v86 host and select it here.</p><a href="https://i.copy.sh/buildroot-bzimage68.bin" target="_blank" rel="noopener">Download official Linux image ↗</a><label class="secondary full file-label">Select official kernel<input id="kernelFile" type="file" accept=".bin,application/octet-stream"></label><small id="kernelMsg"></small></div>
+</aside>
+</section>
+<footer><span>BrowserOS • Built for learning and exploration.</span><span>v86 / WebAssembly / Buildroot Linux <a href="licenses.html">Licenses &amp; sources</a></span></footer>
+</main></div>
+<div role="status" id="toast" class="toast" hidden></div>
+</body></html>
