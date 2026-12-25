@@ -1,6 +1,18 @@
+<div align="center">
+
 # BrowserOS
 
 **A genuine Linux workspace, inside your browser.**
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-BrowserOS-4fd1b6?style=for-the-badge)](https://browseros-gourab.pages.dev/)
+[![Linux](https://img.shields.io/badge/Linux-6.8.12-17242d?style=for-the-badge&logo=linux)](https://www.kernel.org/)
+[![WebAssembly](https://img.shields.io/badge/WebAssembly-v86-654ff0?style=for-the-badge&logo=webassembly)](https://github.com/copy/v86)
+
+[Launch BrowserOS](https://browseros-gourab.pages.dev/) · [Download source ZIP](https://github.com/gourab-builds/browseros/archive/refs/heads/main.zip) · [Quick start](#local-setup)
+
+</div>
+
+![BrowserOS running a genuine Linux guest in the terminal](docs/browseros-preview.png)
 
 BrowserOS boots Buildroot Linux on an emulated 32-bit x86 PC with v86 and WebAssembly. This is a real guest operating system, not a terminal simulation or remote shell.
 
@@ -18,15 +30,55 @@ BrowserOS boots Buildroot Linux on an emulated 32-bit x86 PC with v86 and WebAss
 
 ## Local setup
 
-Install Python 3; clone or extract the repository, open a terminal within the folder, then run:
+### Requirements
+
+| Requirement | Details |
+| --- | --- |
+| Browser | Modern Chrome, Edge, Firefox or Safari with WebAssembly |
+| Python | Python 3: [official downloads](https://www.python.org/downloads/) |
+| Internet | First setup only, to obtain verified upstream Linux and firmware |
+| Storage | Allow room for the downloaded guest assets and optional VM snapshots |
+| Node.js | Optional; only for automated developer tests |
+
+No VirtualBox, Docker, dual boot or separate Linux installation is required.
+
+### 1. Get BrowserOS
+
+**Option A — Download ZIP (no Git required)**
+
+1. Go to [the BrowserOS GitHub repository](https://github.com/gourab-builds/browseros).
+2. Select **Code → Download ZIP**, or use [the direct ZIP download](https://github.com/gourab-builds/browseros/archive/refs/heads/main.zip).
+3. Extract the ZIP to a folder on your computer.
+4. Open the extracted `browseros-main` folder. You should see `setup.py`, `site/` and this README.
+
+**Option B — Clone with Git**
 
 ```sh
-python3 setup.py
+git clone https://github.com/gourab-builds/browseros.git
+cd browseros
 ```
 
-Windows: use `py -3 setup.py` if needed. macOS: `./START-MAC.command` is a launcher. The first launch downloads and SHA-256 verifies the official guest image and firmware. The Python server binds to loopback and opens <http://127.0.0.1:8766/>. Use `--no-download` for later offline sessions, `--no-open` to avoid opening a browser, `--port 8767` to change the local port, or `--prepare-only` to download/verify without launching.
+### 2. Start BrowserOS
 
-Click **Boot Linux**, wait for **Linux online**, and run real guest commands:
+Open a terminal in the extracted/cloned folder (in VS Code, choose **File → Open Folder**, then **Terminal → New Terminal**).
+
+| Operating system | Run |
+| --- | --- |
+| macOS | `python3 setup.py` or `./START-MAC.command` |
+| Windows | `py -3 setup.py` (or `python setup.py`) |
+| Linux | `python3 setup.py` |
+
+The first launch downloads and SHA-256 verifies the official guest kernel and firmware. It then starts a local file server and opens **http://127.0.0.1:8766/**. Leave the terminal running; use Ctrl+C to stop it when finished.
+
+### 3. Boot and use Linux
+
+1. Select **Boot Linux** and wait for the **Linux online** indicator.
+2. Click inside the terminal or the command bar; type a Linux command and press Enter.
+3. Use the System, Files & processes, Linux lab and Settings tabs to explore the guest.
+4. Select Pause/Resume or Restart as needed. Power off releases the guest's memory.
+5. To keep your guest files, download a machine-state snapshot before closing the page. Restore from Settings after powering off, using the same release and RAM size.
+
+Try these real guest commands:
 
 ```sh
 uname -a
@@ -44,6 +96,40 @@ developer
 ```
 
 The final three are custom BusyBox shell functions initialized within the guest. Use `busybox --list` to discover installed applets. No command is evaluated against the host system.
+
+### 4. Run offline or customize startup
+
+After one successful setup, all local guest files are available on your computer:
+
+```sh
+python3 setup.py --no-download
+```
+
+Other useful flags:
+
+- `--no-open`: start the server without opening the browser.
+- `--port 8767`: change the port if 8766 is occupied.
+- `--prepare-only`: download and verify assets without starting the server.
+
+### Troubleshooting
+
+| Issue | Try |
+| --- | --- |
+| Python not found | Install Python 3 or use the Windows `py -3` launcher. |
+| Port is already in use | Run `python3 setup.py --port 8767` and open the printed URL. |
+| Boot image can't be downloaded | Retry with internet access. On the hosted site, use Settings to select a downloaded official kernel image. |
+| Terminal seems unresponsive | Check the status; click Resume if paused, then focus the console or command bar. |
+| Guest files missing after restart | Restart resets guest memory. Restore a saved snapshot if you have one. |
+| Browser limits execution | Try a current browser, close memory-heavy tabs, or choose 64 MB RAM before boot. |
+
+## Use cases
+
+- Learning Linux shell commands, processes, files, and operating-system fundamentals without touching your host OS.
+- Classroom demonstrations of CPU emulation, WebAssembly, serial devices and client-side execution.
+- Experimenting with BusyBox scripting and simple Linux tasks in a disposable guest.
+- Practicing command-line workflows, saving a machine snapshot, and comparing system resource usage.
+
+> **Note:** This is a lightweight educational guest rather than a full desktop distribution or Internet-connected shell. Host files are not mounted, and a guest network relay is not configured.
 
 ## How it works
 
