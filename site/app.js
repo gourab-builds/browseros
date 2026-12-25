@@ -8,8 +8,8 @@
   };
   const assets = {
     kernel: { file: "buildroot-bzimage68.bin", url: "https://static.simonwillison.net/static/cors-allow/2026/buildroot-bzimage68.bin", hash: "507a759c70ab7a490a233be454d0b5b88bc667956a410b531cb4edc091e2eb1c", bytes: 10068480 },
-    bios: { file: "seabios.bin", url: "https://raw.githubusercontent.com/copy/v86/master/bios/seabios.bin", hash: "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98", bytes: 131072 },
-    vga: { file: "vgabios.bin", url: "https://raw.githubusercontent.com/copy/v86/master/bios/vgabios.bin", hash: "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880", bytes: 36352 }
+    bios: { file: "seabios.bin", url: "https://raw.githubusercontent.com/copy/v86/77214eb3ef647e0558ad79258270e17490cd8c98/bios/seabios.bin", hash: "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98", bytes: 131072 },
+    vga: { file: "vgabios.bin", url: "https://raw.githubusercontent.com/copy/v86/77214eb3ef647e0558ad79258270e17490cd8c98/bios/vgabios.bin", hash: "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880", bytes: 36352 }
   };
   const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const term = new Terminal({ fontFamily: '"SFMono-Regular", Menlo, Consolas, monospace', fontSize: 14, lineHeight: 1.18, scrollback: 4000, cursorBlink: true, convertEol: false, allowProposedApi: false, disableStdin: true, theme: { background: "#071018", foreground: "#d9f6f0", cursor: "#69e3c6", selectionBackground: "#3d817a66", green: "#69e3c6", brightGreen: "#a8f4df" } });
@@ -20,7 +20,7 @@
   new ResizeObserver(fit).observe($("terminal")); fit();
   let machine = null, state = "idle", generation = 0, bootAbort = null, timeout = null;
   let ready = false, promptSeen = false, outputTail = "", transcript = "", bootStarted = 0, runningElapsed = 0, runningSince = 0;
-  let serialQueue = [], serialFrame = false, selectedKernel = null, loadedAssets = null, pendingOperation = false;
+  let serialQueue = [], serialFrame = false, droppedBytes = 0, selectedKernel = null, loadedAssets = null, pendingOperation = false;
   let toastTimer = 0, history = [], historyIndex = 0;
   const cleanText = input => input.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "").replace(/\x1b\][^\x07]*(?:\x07|\x1b\\)/g, "").replace(/\r/g, "");
   function toast(text) { $("toast").textContent = text; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; }, 4500); }
@@ -33,7 +33,7 @@
     $("status").dataset.state = next; $("status").querySelector("span").textContent = message;
     $("sessionLabel").textContent = active ? "Guest running" : paused ? "Guest paused" : booting ? "Booting Linux" : "Not running";
     $("consoleState").textContent = "SERIAL • " + (active ? "ONLINE" : paused ? "PAUSED" : booting ? "BOOTING" : "OFFLINE");
-    controls.boot.disabled = busy; controls.memory.disabled = busy;
+    controls.boot.disabled = busy || pendingOperation; controls.memory.disabled = busy || pendingOperation;
     controls.pause.disabled = (!active && !paused) || pendingOperation;
     controls.pause.querySelector("span").textContent = paused ? "Resume" : "Pause";
     controls.pause.querySelector("use").setAttribute("href", paused ? "#i-play" : "#i-pause");
@@ -59,6 +59,10 @@
   document.querySelectorAll(".nav").forEach(btn => { btn.setAttribute("aria-label", btn.querySelector("span").textContent); btn.setAttribute("aria-pressed", String(btn.classList.contains("active"))); btn.addEventListener("click", () => {
     document.querySelectorAll(".nav").forEach(b => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
     document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== btn.dataset.tab);
+    if (matchMedia("(max-width: 900px)").matches) {
+      const target = btn.dataset.tab === "terminal" ? document.querySelector(".main-panel") : document.querySelector(".details");
+      target.scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    }
   }); });
   $("clear").addEventListener("click", () => { term.clear(); toast("Terminal display cleared."); });
   $("expand").addEventListener("click", () => { const el = document.querySelector(".main-panel"); const full = el.classList.toggle("expanded"); $("expand").setAttribute("aria-label", full ? "Restore terminal" : "Expand terminal"); fit(); });
@@ -103,15 +107,17 @@
   function flushSerial() {
     serialFrame = false; if(!serialQueue.length) return;
     const bytes = new Uint8Array(serialQueue); serialQueue=[]; term.write(bytes);
+    if(droppedBytes){term.write("\r\n[High-volume guest output skipped to keep the UI responsive]\r\n"); droppedBytes=0;}
   }
   function receive(byte, gen) {
     if (generation !== gen) return;
-    serialQueue.push(byte);
+    // Bound the pending terminal render queue even in throttled/background tabs.
+    if(serialQueue.length < 65536) serialQueue.push(byte); else droppedBytes++;
     if(!serialFrame){serialFrame=true;requestAnimationFrame(flushSerial)}
     const chr = String.fromCharCode(byte);
     transcript += chr; if(transcript.length>2500000) transcript = transcript.slice(-2000000);
-    outputTail = (outputTail + chr).slice(-2048);
     if(state !== "booting") return;
+    outputTail = (outputTail + chr).slice(-2048);
     const t = cleanText(outputTail);
     if(!promptSeen && /(?:~% |~# |\/[a-z0-9_/-]*% |# )$/i.test(t)) {
       promptSeen=true;
@@ -119,16 +125,17 @@
       machine.serial0_send("hello() { echo 'Hello from inside Linux!'; }; about() { echo 'BrowserOS | genuine Linux guest via v86'; }; developer() { echo 'Gourab Dandapat'; }; printf '\\nBROWSEROS_GUEST_READY\\n'\n");
     }
     if(promptSeen && t.includes("\nBROWSEROS_GUEST_READY\n")) {
-      clearTimeout(timeout); ready=true; $("bootSplash").hidden=true; setState("running","Linux online"); fit(); term.focus(); toast("Linux booted successfully.");
+      clearTimeout(timeout); ready=true; $("bootSplash").hidden=true; setState("running","Linux online"); fit(); if (matchMedia("(pointer: fine)").matches) term.focus(); toast("Linux booted successfully.");
     }
   }
   async function destroyMachine() {
     ++generation; clearTimeout(timeout); bootAbort?.abort(); bootAbort=null;
-    const old=machine; machine=null; ready=false; promptSeen=false; serialQueue=[]; outputTail="";
+    const old=machine; machine=null; ready=false; promptSeen=false; serialQueue=[]; droppedBytes=0; outputTail="";
     if(old){try { await old.stop(); } catch {} try { await old.destroy(); } catch {}}
   }
   async function boot(snapshot = null) {
-    if (state === "booting" || state === "running" || state === "paused") return;
+    if (pendingOperation || state === "booting" || state === "running" || state === "paused") return;
+    setState("booting","Preparing guest");
     await destroyMachine();
     const gen=++generation; bootAbort=new AbortController(); const signal=bootAbort.signal;
     runningElapsed=0;runningSince=0;elapsed(); transcript=""; bootStarted=performance.now();
@@ -166,19 +173,22 @@
     toast("Boot failed. Check the guest image or try again.");
   }
   async function shutdown() {
-    await destroyMachine(); setState("idle","Ready to boot"); $("bootSplash").hidden=false;
+    if(pendingOperation)return false;
+    pendingOperation=true; setState(state,"Stopping guest");
+    await destroyMachine(); pendingOperation=false; setState("idle","Ready to boot"); $("bootSplash").hidden=false;
     controls.boot.innerHTML='<svg><use href="#i-play"/></svg> Boot Linux'; $("progress").hidden=true;
-    $("bootNote").textContent="Guest memory was released. Start a fresh session."; runningElapsed=0;runningSince=0;elapsed();
+    $("bootNote").textContent="Guest memory was released. Start a fresh session."; runningElapsed=0;runningSince=0;elapsed(); return true;
   }
   controls.boot.addEventListener("click",()=>boot());
   controls.stop.addEventListener("click",()=>shutdown());
-  controls.restart.addEventListener("click",async()=>{await shutdown(); await boot();});
+  controls.restart.addEventListener("click",async()=>{if(await shutdown()) await boot();});
   controls.pause.addEventListener("click",async()=>{
     if(!machine||pendingOperation)return;
+    const prev=state;pendingOperation=true;setState(state,prev==="running"?"Pausing guest":"Resuming guest");
     try {
-      if(state==="running"){await machine.stop();setState("paused","Guest paused");}
-      else if(state==="paused"){await machine.run();setState("running","Linux online");term.focus();}
-    }catch(e){toast(e.message);}
+      if(prev==="running"){await machine.stop();pendingOperation=false;setState("paused","Guest paused");}
+      else if(prev==="paused"){await machine.run();pendingOperation=false;setState("running","Linux online");if(matchMedia("(pointer: fine)").matches)term.focus();}
+    }catch(e){pendingOperation=false;setState(prev,prev==="paused"?"Guest paused":"Linux online");toast(e.message);}
   });
   controls.saver.addEventListener("click", async()=>{
     if(!machine||!ready||pendingOperation)return;
@@ -189,7 +199,7 @@
   });
   controls.restore.addEventListener("change",async e=>{
     const file=e.target.files?.[0];e.target.value="";if(!file)return;
-    if(file.size>512*1024*1024){toast("Snapshot exceeds the 512 MB limit.");return;}
+    if(file.size>320*1024*1024||file.size<1024){toast("Invalid or oversized snapshot (320 MB limit).");return;}
     const ram=file.name.match(/browseros-(64|128|256)mb-state\.bin$/);
     if(ram){controls.memory.value=ram[1];updateMemory();}
     try{const snapshot=await file.arrayBuffer();await boot(snapshot);}catch(e){toast("Could not read snapshot: "+e.message);}

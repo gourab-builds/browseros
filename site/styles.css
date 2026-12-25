@@ -3,3 +3,5 @@
 /* FitAddon measures xterm padding, not the wrapper. Keep the last prompt visible. */
 .console-body #terminal{padding:0}
 #terminal .xterm{padding:12px 8px 10px 12px;height:100%}
+@media(max-width:900px){.main-panel,.details{scroll-margin-top:72px}}
+@media(max-width:560px){.toast{top:64px;bottom:auto;right:10px;left:10px;max-width:none;font-size:12px;padding:10px 13px;pointer-events:none}.command-bar input{font-size:16px}.console-state{white-space:normal;text-align:right}.nav{min-width:40px;min-height:40px}.nav.active{position:relative}}

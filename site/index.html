@@ -49,7 +49,7 @@
 <div id="progress" hidden role="progressbar" aria-label="Boot progress"><div id="progressFill"></div></div><p id="bootNote" aria-live="polite" class="splash-note">The first boot downloads the guest image if needed.</p>
 </div></div>
 <div class="console-footer"><div class="actions"><button id="pause" disabled><svg><use href="#i-pause"/></svg><span>Pause</span></button><button id="restart" disabled><svg><use href="#i-reload"/></svg><span>Restart</span></button><button id="stop" disabled><svg><use href="#i-power"/></svg><span>Power off</span></button></div><span id="consoleState" class="console-state">SERIAL • OFFLINE</span></div>
-<form id="commandForm" class="command-bar"><label for="command">❯</label><input id="command" placeholder="Type a Linux command and press Enter" spellcheck="false" autocomplete="off" autocapitalize="off" disabled><button type="submit" id="sendCommand" disabled>Run ↵</button></form>
+<form id="commandForm" class="command-bar"><label for="command">❯</label><input id="command" placeholder="Enter a Linux command" spellcheck="false" autocomplete="off" autocapitalize="off" disabled><button type="submit" id="sendCommand" disabled>Run ↵</button></form>
 <div class="keyboard-row"><button data-key="\x03" disabled>Ctrl+C</button><button data-key="\x04" disabled>Ctrl+D</button><button data-key="\t" disabled>Tab</button><button data-key="\x1b[A" disabled>↑</button><button data-key="\x1b[B" disabled>↓</button><button id="downloadLog">Export log ↓</button></div>
 </div>
 <aside class="details">
