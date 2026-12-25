@@ -30,6 +30,24 @@ BrowserOS boots Buildroot Linux on an emulated 32-bit x86 PC with v86 and WebAss
 - Responsive lightweight UI, keyboard accessibility and reduced-motion support.
 - A built-in **How to use** walkthrough for newcomers, including commands, session controls and offline setup.
 
+## Terminal image studio
+
+Capture a real Linux command and its output as a professional, shareable PNG without sending any terminal contents to a server.
+
+1. Boot the guest and run a command in the console.
+2. Select **Capture** in the guest console toolbar.
+3. Choose the last command and output, visible terminal, recent 60 lines, or selected text.
+4. Customize Aurora, Midnight, Sunset or Paper theme, title, padding, 1×/2× resolution and optional BrowserOS signature.
+5. Review the preview (avoid sharing private terminal contents), then select **Download PNG**. The browser saves the image directly to your device.
+
+![Terminal image studio with live output and customization controls](docs/terminal-image-studio.png)
+
+**Example of an actual PNG exported from BrowserOS:**
+
+![An exported BrowserOS image showing the real Linux kernel, hello command and uptime](docs/terminal-capture-example.png)
+
+The capture and help buttons use a lightweight tactile press interaction adapted from MIT-licensed [UI Layouts Creative Buttons](https://www.ui-layouts.com/components/buttons). All rendering uses the browser canvas, with no image rendering API or extra framework.
+
 ## Local setup
 
 ### Requirements
