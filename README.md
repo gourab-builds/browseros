@@ -24,6 +24,7 @@ BrowserOS boots Buildroot Linux on an emulated 32-bit x86 PC with v86 and WebAss
 - Boot, pause/resume, restart, power off; choose 64, 128 or 256 MB of guest RAM.
 - System and process inspection, filesystem exercises, integrated Linux learning lab.
 - Direct terminal input, separate command bar with history, CTRL+C/D, arrows, Tab, terminal expansion and log export.
+- **Terminal image studio:** capture the last command and its output, visible terminal, recent output or selected text; customize a gradient theme, title, padding and resolution, then download a polished PNG. All rendering stays on your device. The capture button's tactile press effect is adapted from [UI Layouts Creative Buttons](https://www.ui-layouts.com/components/buttons) (MIT).
 - Download and restore VM snapshots. Use the same BrowserOS version and RAM setting.
 - No remote shell, public accounts, tracking, guest network relay or host filesystem mount.
 - Responsive lightweight UI, keyboard accessibility and reduced-motion support.

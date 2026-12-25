@@ -15,6 +15,7 @@
   const term = new Terminal({ fontFamily: '"SFMono-Regular", Menlo, Consolas, monospace', fontSize: 14, lineHeight: 1.18, scrollback: 4000, cursorBlink: true, convertEol: false, allowProposedApi: false, disableStdin: true, theme: { background: "#071018", foreground: "#d9f6f0", cursor: "#69e3c6", selectionBackground: "#3d817a66", green: "#69e3c6", brightGreen: "#a8f4df" } });
   const fitAddon = new FitAddon.FitAddon();
   term.loadAddon(fitAddon); term.open($("terminal"));
+  const imageCapture = window.BrowserOSCapture.setup(term);
   let fitFrame = 0;
   const fit = () => { if (fitFrame) return; fitFrame = requestAnimationFrame(() => { fitFrame = 0; if ($("terminal").clientWidth && $("terminal").clientHeight) { try { fitAddon.fit(); } catch {} } }); };
   new ResizeObserver(fit).observe($("terminal")); fit();
@@ -46,6 +47,7 @@
     $("kernelFile").disabled = busy;
     document.querySelectorAll("[data-key], [data-command]").forEach(btn => { btn.disabled = !(active && ready) || pendingOperation; });
     term.options.disableStdin = !(active && ready) || pendingOperation;
+    imageCapture.setAvailable((ready && (active || paused)) || (next === "idle" && transcript.length>0));
   }
   function elapsed() {
     const ms = runningElapsed + (runningSince ? performance.now() - runningSince : 0);
