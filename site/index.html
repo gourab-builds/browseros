@@ -30,7 +30,7 @@
   <div class="sidebar-end"><div class="privacy"><span class="lock">⌁</span><div><b>Local execution</b><small>No remote shell</small></div></div><a href="https://github.com/gourab-builds/browseros" target="_blank" rel="noopener noreferrer" class="github">GitHub ↗ <b>gourab-builds</b></a></div>
 </aside>
 <main>
-<header class="top"><div><p class="eyebrow">PERSONAL COMPUTING / LAB</p><h1>Your Linux workspace<span class="accent">.</span></h1><p class="subtitle">A real x86 Linux machine, running inside this browser.</p></div><div class="status" id="status" role="status"><i></i><span>Ready to boot</span></div></header>
+<header class="top"><div><p class="eyebrow">PERSONAL COMPUTING / LAB</p><h1>Your Linux workspace<span class="accent">.</span></h1><p class="subtitle">A real x86 Linux machine, running inside this browser.</p></div><div class="header-actions"><button id="helpOpen" class="help-button" aria-haspopup="dialog" aria-controls="helpDialog"><svg><use href="#i-book"/></svg> How to use</button><div class="status" id="status" role="status"><i></i><span>Ready to boot</span></div></div></header>
 <section class="stats" aria-label="Virtual machine overview">
 <article><div class="stat-label"><span>GUEST OS</span><svg><use href="#i-terminal"/></svg></div><strong>Linux 6.8.12</strong><small>Buildroot / BusyBox</small></article>
 <article><div class="stat-label"><span>ARCHITECTURE</span><svg><use href="#i-cpu"/></svg></div><strong>x86 · 32-bit</strong><small>WebAssembly translation</small></article>
@@ -62,5 +62,19 @@
 </section>
 <footer><span>BrowserOS • Built for learning and exploration.</span><span>v86 / WebAssembly / Buildroot Linux <a href="licenses.html">Licenses &amp; sources</a></span></footer>
 </main></div>
+<dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+  <div class="help-head"><div><p class="eyebrow">QUICK START GUIDE</p><h2 id="helpTitle">Welcome to BrowserOS<span class="accent">.</span></h2><p>A real Linux machine running in your browser. No account or installation needed to try the live site.</p></div><button id="helpClose" class="icon-btn" autofocus aria-label="Close instructions">✕</button></div>
+  <div class="help-content">
+    <ol class="help-steps">
+      <li><div><h3>Boot Linux</h3><p>Select <strong>Boot Linux</strong> and wait for the green <strong>Linux online</strong> status. The first online launch downloads and verifies the guest image; later boots may be quicker.</p></div></li>
+      <li><div><h3>Run real Linux commands</h3><p>Click inside the terminal or enter a command in the command bar and press Enter. Try:</p><div class="help-commands"><code>uname -a</code><span>Kernel and architecture</span><code>ls -la</code><span>List guest files</span><code>ps</code><span>Guest processes</span><code>uptime</code><span>System uptime</span><code>hello</code><span>A custom guest command</span></div></div></li>
+      <li><div><h3>Explore and learn</h3><p>Choose <strong>System</strong>, <strong>Files &amp; processes</strong> or <strong>Linux lab</strong> from the navigation. Quick-command buttons execute those commands inside the guest. On the terminal's command bar, use ↑/↓ for history or Ctrl+C to stop a running command.</p></div></li>
+      <li><div><h3>Control and save your workspace</h3><p>Use Pause/Resume, Restart and Power off. Restarting or closing the guest discards unsaved guest files. In Settings, download a snapshot to preserve work; restore from the same version and RAM setting after powering off. Keep snapshots private.</p></div></li>
+    </ol>
+    <div class="help-local"><p class="eyebrow">USE OFFLINE ON YOUR COMPUTER</p><h3>Install or run locally</h3><p>Download the source ZIP or clone the repository, install Python 3, and open the extracted folder in a terminal.</p><pre><code>python3 setup.py</code></pre><p class="fine">Windows: <code>py -3 setup.py</code>. Open <code>http://127.0.0.1:8766/</code>. After preparing the assets, use <code>python3 setup.py --no-download</code> without internet. <a href="https://github.com/gourab-builds/browseros#local-setup" target="_blank" rel="noopener noreferrer">Full download and installation guide ↗</a></p></div>
+    <p class="help-note">Local computation: Linux commands run inside the virtual machine, not on a remote server or your host OS. Internet networking and host file access are intentionally not connected.</p>
+  </div>
+  <div class="help-foot"><button id="helpLab" class="secondary">Explore Linux lab</button><button id="helpStart" class="primary"><svg><use href="#i-play"/></svg> Go to terminal</button></div>
+</dialog>
 <div role="status" id="toast" class="toast" hidden></div>
 </body></html>

@@ -204,6 +204,20 @@
     if(ram){controls.memory.value=ram[1];updateMemory();}
     try{const snapshot=await file.arrayBuffer();await boot(snapshot);}catch(e){toast("Could not read snapshot: "+e.message);}
   });
+  const help = $("helpDialog");
+  function openHelp() { if (!help.open) { help.showModal(); document.body.classList.add("help-open"); } }
+  function closeHelp() { if (help.open) { document.body.classList.remove("help-open"); help.close(); } }
+  help.addEventListener("cancel",()=>document.body.classList.remove("help-open"));
+  $("helpOpen").addEventListener("click",openHelp);
+  $("helpClose").addEventListener("click",closeHelp);
+  help.addEventListener("close",()=>{ document.body.classList.remove("help-open"); $("helpOpen").focus({preventScroll:true}); });
+  help.addEventListener("click",e=>{ if(e.target===help) { const r=help.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeHelp(); } });
+  $("helpLab").addEventListener("click",()=>{closeHelp();document.querySelector('[data-tab="learn"]').click();});
+  $("helpStart").addEventListener("click",()=>{
+    closeHelp(); document.querySelector('[data-tab="terminal"]').click();
+    document.querySelector(".main-panel").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+    if(state==="idle"||state==="error")controls.boot.focus({preventScroll:true});
+  });
   window.browserOS = Object.freeze({ get state(){return state;},get ready(){return ready;},get transcript(){return cleanText(transcript);},get bootMilliseconds(){return ready?performance.now()-bootStarted:0;} });
   setState("idle","Ready to boot"); updateMemory();
 })();

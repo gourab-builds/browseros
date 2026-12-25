@@ -27,6 +27,7 @@ BrowserOS boots Buildroot Linux on an emulated 32-bit x86 PC with v86 and WebAss
 - Download and restore VM snapshots. Use the same BrowserOS version and RAM setting.
 - No remote shell, public accounts, tracking, guest network relay or host filesystem mount.
 - Responsive lightweight UI, keyboard accessibility and reduced-motion support.
+- A built-in **How to use** walkthrough for newcomers, including commands, session controls and offline setup.
 
 ## Local setup
 
@@ -72,7 +73,7 @@ The first launch downloads and SHA-256 verifies the official guest kernel and fi
 
 ### 3. Boot and use Linux
 
-1. Select **Boot Linux** and wait for the **Linux online** indicator.
+1. If you're new, open **How to use** for the guided walkthrough. Then select **Boot Linux** and wait for the **Linux online** indicator.
 2. Click inside the terminal or the command bar; type a Linux command and press Enter.
 3. Use the System, Files & processes, Linux lab and Settings tabs to explore the guest.
 4. Select Pause/Resume or Restart as needed. Power off releases the guest's memory.
